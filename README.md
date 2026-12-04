@@ -1,6 +1,6 @@
 # Dotfiles
 
-My configs for neovim, emacs, tmux, kitty, and Hyprland (hypr, waybar, rofi).
+My configs for neovim, emacs, tmux, kitty, opencode, and Hyprland (hypr, waybar, rofi).
 
 ## Structure
 
@@ -13,7 +13,7 @@ dotfiles/
 ├── emacs/          # Doom Emacs private config
 ├── kitty/          # Kitty terminal config
 ├── nvim/           # Neovim (LazyVim) config
-├── opencode/       # OpenCode config template + orchestrator agents
+├── opencode/       # OpenCode config, agents, skills
 ├── tmux/           # Tmux config
 └── setup.sh        # Automated setup script
 ```
@@ -32,14 +32,14 @@ The script is idempotent — safe to re-run. Existing configs are backed up befo
 ### Manual
 
 ```bash
-git clone https://github.com/sxeptical/dotfiles.git ~/dotfiles
+git clone --recurse-submodules https://github.com/sxeptical/dotfiles.git ~/dotfiles
 ln -s ~/dotfiles/hyprland/hypr ~/.config/hypr
 ln -s ~/dotfiles/hyprland/waybar ~/.config/waybar
 ln -s ~/dotfiles/hyprland/rofi ~/.config/rofi
 ln -s ~/dotfiles/kitty ~/.config/kitty
 ln -s ~/dotfiles/nvim ~/.config/nvim
-ln -s ~/dotfiles/opencode/agents ~/.config/opencode/agents
 ln -s ~/dotfiles/emacs ~/.config/doom
+ln -s ~/dotfiles/opencode ~/.config/opencode
 ln -s ~/dotfiles/tmux/.tmux.conf ~/.tmux.conf
 ```
 
@@ -50,3 +50,17 @@ Note: the Emacs folder contains Doom Emacs' private config. Doom expects this at
 ```bash
 ~/.config/emacs/bin/doom sync
 ```
+
+## OpenCode swarm workflow
+
+Extra agents in `opencode/agents/` implement the quiet main-session pattern:
+`main` (primary) briefs `swarm-orchestrator` (subagent), which fans out to
+`worker` and `reviewer` subagents. Only the orchestrator's final report wakes
+`main`. `opencode/opencode.json` sets `experimental.subagent_depth: 2` so the
+orchestrator can start its own children; the default is 1.
+
+Select the `main` primary agent in a session to use it. The default remains
+upstream's `build`. On a machine with an existing local OpenCode config (for
+example the CachyOS box with an `opencode-go` API key), do not run
+`setup_opencode`: it links the whole `opencode/` directory and would replace
+that local config. Link only `opencode/agents/` there instead.
