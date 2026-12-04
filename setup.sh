@@ -110,11 +110,22 @@ setup_emacs() {
     link_config_as "emacs" "doom"
 }
 
+setup_opencode() {
+    # Link only the agents directory: ~/.config/opencode also holds local
+    # credentials and runtime files that must not live in the repo.
+    _link "$DOTFILES_DIR/opencode/agents" "$CONFIG_DIR/opencode/agents" "opencode agents"
+    if [ ! -f "$CONFIG_DIR/opencode/opencode.json" ]; then
+        cp "$DOTFILES_DIR/opencode/opencode.json" "$CONFIG_DIR/opencode/opencode.json"
+        warn "OpenCode config copied - set OPENCODE_GO_API_KEY in your environment"
+    fi
+}
+
 setup_all() {
     setup_hyprland
     setup_kitty
     link_config "nvim"
     setup_emacs
+    setup_opencode
     link_home "tmux/.tmux.conf"
     link_home "tmux/.tmux.conf.local"
 }
@@ -133,19 +144,20 @@ echo
 info "What would you like to set up?"
 
 PS3="Enter a number: "
-select opt in "hyprland + waybar" "kitty" "nvim" "emacs" "tmux" "all of the above" "quit"; do
+select opt in "hyprland + waybar" "kitty" "nvim" "emacs" "opencode" "tmux" "all of the above" "quit"; do
     case $REPLY in
         1) setup_hyprland; break ;;
         2) setup_kitty; break ;;
         3) link_config "nvim"; break ;;
         4) setup_emacs; break ;;
-        5)
+        5) setup_opencode; break ;;
+        6)
             link_home "tmux/.tmux.conf"
             link_home "tmux/.tmux.conf.local"
             break
             ;;
-        6) setup_all; break ;;
-        7) info "exiting"; exit 0 ;;
+        7) setup_all; break ;;
+        8) info "exiting"; exit 0 ;;
         *) warn "invalid option: $REPLY" ;;
     esac
 done

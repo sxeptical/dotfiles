@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "opencode-go": {
+      "name": "OpenCode Go",
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "https://opencode.ai/zen/go/v1",
+        "apiKey": "{env:OPENCODE_GO_API_KEY}"
+      },
+      "models": {
+        "glm-5.3-flash": {},
+        "deepseek-v4.1-flash": {},
+        "mimo-v2.5": {}
+      }
+    }
+  },
+  "experimental": {
+    "subagent_depth": 2
+  },
+  "default_agent": "main"
+}

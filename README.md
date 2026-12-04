@@ -13,6 +13,7 @@ dotfiles/
 ├── emacs/          # Doom Emacs private config
 ├── kitty/          # Kitty terminal config
 ├── nvim/           # Neovim (LazyVim) config
+├── opencode/       # OpenCode config template + orchestrator agents
 ├── tmux/           # Tmux config
 └── setup.sh        # Automated setup script
 ```
@@ -37,6 +38,7 @@ ln -s ~/dotfiles/hyprland/waybar ~/.config/waybar
 ln -s ~/dotfiles/hyprland/rofi ~/.config/rofi
 ln -s ~/dotfiles/kitty ~/.config/kitty
 ln -s ~/dotfiles/nvim ~/.config/nvim
+ln -s ~/dotfiles/opencode/agents ~/.config/opencode/agents
 ln -s ~/dotfiles/emacs ~/.config/doom
 ln -s ~/dotfiles/tmux/.tmux.conf ~/.tmux.conf
 ```
