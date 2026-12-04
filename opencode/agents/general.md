@@ -2,7 +2,7 @@
 description: Research and reasoning agent for complex questions, architecture
   analysis, codebase investigation, and multi-step problem solving. Use for deep
   analysis and information gathering, not implementation.
-model: opencode-go/hy4-flash-free#high
+model: opencode-go/hy4-flash#high
 mode: subagent
 permissions:
   - action: read
