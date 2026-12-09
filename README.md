@@ -51,6 +51,23 @@ Note: the Emacs folder contains Doom Emacs' private config. Doom expects this at
 ~/.config/emacs/bin/doom sync
 ```
 
+## Hyprland
+
+`hyprland/hypr/` is a modular Lua config for Hyprland 0.57+:
+
+```
+hypr/
+├── hyprland.lua        # entry point, loads conf/* then optional local.lua
+├── conf/               # theme, look, animations, input, layouts, rules, binds...
+├── scripts/            # screenshot, OSD volume/brightness, clipboard, keybind cheatsheet
+├── hypridle.conf       # dim 4m, lock 5m, screen off 6m
+├── hyprlock.conf       # Catppuccin lock screen
+└── local.lua.example   # copy to local.lua (gitignored) for per-machine monitors etc.
+```
+
+Press `SUPER + /` for a searchable list of every keybind. Validate changes with
+`Hyprland --verify-config -c ~/.config/hypr/hyprland.lua`.
+
 ## OpenCode swarm workflow
 
 Extra agents in `opencode/agents/` implement the quiet main-session pattern:
