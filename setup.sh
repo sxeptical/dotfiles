@@ -4,6 +4,9 @@ set -euo pipefail
 DOTFILES_DIR="$HOME/dotfiles"
 CONFIG_DIR="$HOME/.config"
 REPO_URL="https://github.com/sxeptical/dotfiles.git"
+# Overridable for testing distro detection
+OS_RELEASE="${OS_RELEASE:-/etc/os-release}"
+NIXOS_MARKER="${NIXOS_MARKER:-/etc/NIXOS}"
 
 # Hyprland packages to install
 HYPRLAND_PKGS=(
@@ -92,9 +95,51 @@ _link() {
     info "linked $label"
 }
 
+detect_distro() {
+    if [ -e "$NIXOS_MARKER" ] || { [ -r "$OS_RELEASE" ] && grep -qE '^ID="?nixos"?$' "$OS_RELEASE"; }; then
+        echo nixos
+    elif command -v pacman >/dev/null 2>&1; then
+        echo arch
+    else
+        echo unknown
+    fi
+}
+
+print_nixos_hyprland_snippet() {
+    # nixpkgs names checked against nixpkgs master (2026-12). Notes:
+    # - rofi-wayland was merged into rofi (2025-09).
+    # - swww was renamed to awww (2026-03); use swww on older channels.
+    # - thunar is top-level on recent nixpkgs; use xfce.thunar on older channels.
+    # hyprland, xdg-desktop-portal-hyprland and the hypr* libs come with
+    # programs.hyprland.enable.
+    cat <<'EOF'
+  programs.hyprland.enable = true;
+  environment.systemPackages = with pkgs; [
+    hyprlock hypridle hyprpaper waybar rofi awww
+    grim slurp wl-clipboard brightnessctl playerctl dunst thunar
+  ];
+EOF
+}
+
 setup_hyprland() {
-    info "Installing Hyprland packages..."
-    sudo pacman -S --needed --noconfirm "${HYPRLAND_PKGS[@]}" 2>&1 | tail -3
+    local distro
+    distro="$(detect_distro)"
+    case "$distro" in
+        nixos)
+            info "NixOS detected: skipping package install. Add this to configuration.nix, then run 'sudo nixos-rebuild switch':"
+            print_nixos_hyprland_snippet
+            if command -v home-manager >/dev/null 2>&1 || [ -d "$CONFIG_DIR/home-manager" ]; then
+                warn "home-manager detected: configs it manages (hypr/waybar/rofi) may conflict with these symlinks"
+            fi
+            ;;
+        arch)
+            info "Installing Hyprland packages..."
+            sudo pacman -S --needed --noconfirm "${HYPRLAND_PKGS[@]}" 2>&1 | tail -3
+            ;;
+        *)
+            warn "unsupported distro (no NixOS, no pacman): install these packages manually: ${HYPRLAND_PKGS[*]}"
+            ;;
+    esac
     link_config_as "hyprland/hypr" "hypr"
     link_config_as "hyprland/waybar" "waybar"
     link_config_as "hyprland/rofi" "rofi"
