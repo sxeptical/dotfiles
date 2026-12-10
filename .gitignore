@@ -9,3 +9,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Hyprland per-machine overrides
+hyprland/hypr/local.lua
