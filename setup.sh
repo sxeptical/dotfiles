@@ -32,6 +32,12 @@ HYPRLAND_PKGS=(
     playerctl
     dunst
     thunar
+    cliphist
+    swappy
+    hyprpicker
+    jq
+    polkit-gnome
+    pavucontrol
 )
 
 RED='\033[0;31m'
