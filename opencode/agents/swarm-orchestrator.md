@@ -1,7 +1,6 @@
 ---
 description: Absorbs swarm noise, writes the contract, briefs workers, reports once to main.
 mode: subagent
-model: opencode-go/glm-5.3#high
 permissions:
   - action: subagent
     resource: "*"
