@@ -28,7 +28,7 @@
     { "action": "shell", "resource": "reboot *", "effect": "deny" },
     { "action": "shell", "resource": "mkfs *", "effect": "deny" },
     { "action": "shell", "resource": "dd *", "effect": "deny" },
-    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *", "effect": "allow" },
     { "action": "external_directory", "resource": "*", "effect": "deny" },
     { "action": "external_directory", "resource": "/Users/steventok/.local/share/opencode/tool-output/*", "effect": "allow" },
     { "action": "external_directory", "resource": "/private/var/folders/3r/57z77zpd5ys8hdr56tnqrk380000gn/T/opencode/*", "effect": "allow" }
