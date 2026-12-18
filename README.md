@@ -29,6 +29,13 @@ git clone https://github.com/sxeptical/dotfiles.git ~/dotfiles
 
 The script is idempotent — safe to re-run. Existing configs are backed up before linking.
 
+On Arch, the Hyprland option installs packages with `pacman`. On NixOS, it
+installs nothing; instead it prints a `configuration.nix` snippet
+(`programs.hyprland.enable = true;` plus `environment.systemPackages`) to add
+before running `sudo nixos-rebuild switch`, then links the configs. If you use
+home-manager, make sure it doesn't also manage `hypr`, `waybar` or `rofi`.
+On other distros, install the packages yourself; the configs are still linked.
+
 ### Manual
 
 ```bash

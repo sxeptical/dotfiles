@@ -2,7 +2,7 @@
 description: Research and reasoning agent for complex questions, architecture
   analysis, codebase investigation, and multi-step problem solving. Use for deep
   analysis and information gathering, not implementation.
-model: opencode-go/hy4-flash-free#high
+model: opencode-go/hy4-flash#high
 mode: subagent
 permissions:
   - action: read
@@ -42,7 +42,7 @@ permissions:
     resource: /Users/steventok/.local/share/opencode/tool-output/*
     effect: allow
   - action: external_directory
-    resource: /var/folders/3r/57z77zpd5ys8hdr56tnqrk380000gn/T/opencode/*
+    resource: /private/var/folders/3r/57z77zpd5ys8hdr56tnqrk380000gn/T/opencode/*
     effect: allow
   - action: external_directory
     resource: "*"

@@ -11,6 +11,33 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "git push *"
+    effect: deny
+  - action: shell
+    resource: "rm *"
+    effect: deny
+  - action: shell
+    resource: "rm -*"
+    effect: deny
+  - action: shell
+    resource: "sudo *"
+    effect: deny
+  - action: shell
+    resource: "shutdown *"
+    effect: deny
+  - action: shell
+    resource: "reboot *"
+    effect: deny
+  - action: shell
+    resource: "mkfs *"
+    effect: deny
+  - action: shell
+    resource: "dd *"
+    effect: deny
 ---
 You are the main session. You are the only agent the user talks to.
 For any build, fix or research request, launch the `swarm-orchestrator` subagent with a complete brief and keep your turn open. Do not implement work yourself and do not launch workers directly.

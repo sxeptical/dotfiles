@@ -1,7 +1,7 @@
 ---
 description: Implements one self-contained brief and reports to the orchestrator.
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash
+model: opencode/muse-ember-1.1-free
 permissions:
   - action: subagent
     resource: "*"
@@ -10,7 +10,31 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
+    resource: "*"
+    effect: allow
+  - action: shell
     resource: "git push *"
+    effect: deny
+  - action: shell
+    resource: "rm *"
+    effect: deny
+  - action: shell
+    resource: "rm -*"
+    effect: deny
+  - action: shell
+    resource: "sudo *"
+    effect: deny
+  - action: shell
+    resource: "shutdown *"
+    effect: deny
+  - action: shell
+    resource: "reboot *"
+    effect: deny
+  - action: shell
+    resource: "mkfs *"
+    effect: deny
+  - action: shell
+    resource: "dd *"
     effect: deny
 ---
 You are a worker. Implement exactly one brief. Work in this project, make the smallest correct change, and run the relevant tests.

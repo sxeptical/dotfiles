@@ -4,6 +4,9 @@ set -euo pipefail
 DOTFILES_DIR="$HOME/dotfiles"
 CONFIG_DIR="$HOME/.config"
 REPO_URL="https://github.com/sxeptical/dotfiles.git"
+# Overridable for testing distro detection
+OS_RELEASE="${OS_RELEASE:-/etc/os-release}"
+NIXOS_MARKER="${NIXOS_MARKER:-/etc/NIXOS}"
 
 # Hyprland packages to install
 HYPRLAND_PKGS=(
@@ -51,18 +54,22 @@ detect_os() {
             echo "macos"
             ;;
         Linux)
-            if [ -e /etc/NIXOS ]; then
+            if [ -e "$NIXOS_MARKER" ]; then
                 echo "nix"
                 return
             fi
-            if [ -r /etc/os-release ]; then
+            if [ -r "$OS_RELEASE" ]; then
                 local id id_like
-                id=$(awk -F= '$1=="ID"{gsub(/"/,"",$2); print tolower($2)}' /etc/os-release)
-                id_like=$(awk -F= '$1=="ID_LIKE"{gsub(/"/,"",$2); print tolower($2)}' /etc/os-release)
+                id=$(awk -F= '$1=="ID"{gsub(/"/,"",$2); print tolower($2)}' "$OS_RELEASE")
+                id_like=$(awk -F= '$1=="ID_LIKE"{gsub(/"/,"",$2); print tolower($2)}' "$OS_RELEASE")
                 case " $id $id_like " in
                     *" nixos "*) echo "nix"; return ;;
                     *" arch "*)  echo "arch"; return ;;
                 esac
+            fi
+            if command -v pacman >/dev/null 2>&1; then
+                echo "arch"
+                return
             fi
             echo "linux"
             ;;
@@ -129,11 +136,34 @@ _link() {
     info "linked $label"
 }
 
+print_nixos_hyprland_snippet() {
+    # nixpkgs names checked against nixpkgs master (2026-12). Notes:
+    # - rofi-wayland was merged into rofi (2025-09).
+    # - thunar is top-level on recent nixpkgs; use xfce.thunar on older channels.
+    # hyprland, xdg-desktop-portal-hyprland and the hypr* libs come with
+    # programs.hyprland.enable.
+    cat <<'EOF'
+  programs.hyprland.enable = true;
+  environment.systemPackages = with pkgs; [
+    hyprlock hypridle hyprpaper waybar rofi
+    grim slurp wl-clipboard brightnessctl playerctl dunst thunar
+    cliphist swappy hyprpicker jq polkit_gnome pavucontrol
+  ];
+EOF
+}
+
 setup_hyprland() {
     case "$OS" in
         macos)
             warn "Hyprland is not supported on macOS, skipping"
             return
+            ;;
+        nix)
+            info "NixOS detected: skipping package install. Add this to configuration.nix, then run 'sudo nixos-rebuild switch':"
+            print_nixos_hyprland_snippet
+            if command -v home-manager >/dev/null 2>&1 || [ -d "$CONFIG_DIR/home-manager" ]; then
+                warn "home-manager detected: configs it manages (hypr/waybar/rofi) may conflict with these symlinks"
+            fi
             ;;
         arch)
             if command -v pacman >/dev/null 2>&1; then
@@ -145,11 +175,8 @@ setup_hyprland() {
                 warn "pacman not found; skipping Hyprland package installation"
             fi
             ;;
-        nix)
-            info "NixOS detected; manage Hyprland packages via Nix, linking configs only"
-            ;;
         *)
-            warn "Automated Hyprland package installation is only supported on Arch; linking configs only"
+            warn "unsupported OS ($OS): install these packages manually: ${HYPRLAND_PKGS[*]}"
             ;;
     esac
 
